@@ -1,3 +1,9 @@
+# Nexus Connect 0.2 alpha
+
+Atualização: paleta ouro do QML, painel de pareamento recolhível, erros separados por campo e armazenamento protegido, diagnóstico HTTP/TLS/rede. Sem alteração no protocolo WSS ou na validação do certificado. Porta 18766 fixa. O servidor original oferece chamadas; chat depende do complemento opcional já incluído, não instalado automaticamente.
+
+Build: GitHub Actions → Build Nexus Connect APK → Run workflow → artifact Nexus-Connect-v0.2-debug. Se a assinatura debug for diferente, desinstale a versão anterior e refaça o pareamento. Não compartilhe token. APK não compilado neste ambiente.
+
 # Nexus Connect 0.1-alpha
 
 Cliente Android nativo (Java), ARM64, Android 8 ou posterior. Projeto-fonte experimental, **não compilado nem testado em Android neste ambiente**. Não inclui SDK, Gradle, APK, LLM, tokens, chaves ou dados pessoais. O celular utiliza o LFM/STT/TTS do computador pela chamada; não há inferência local nesta versão.
@@ -54,3 +60,13 @@ Texto até 1000 caracteres, resposta até 4000. Uma tarefa de chat por vez; cham
 
 - As quatro classes Java passaram pela análise sintática do compilador Javac (sem resolver bibliotecas Android/WebRTC). O manifesto e o ícone foram verificados como XML bem-formado.
 - `desktop/connect.py` passou pela compilação sintática Python e por teste de integração WSS local com cofre e modelo simulados: pin correto do cliente de teste, rejeição de token incorreto, hello, ping/pong, resposta de texto, sinalização de chamada nos dois sentidos, recusa e exigência de autorização no PC. O teste não negociou áudio WebRTC nem utilizou o LFM real.
+
+## 0.3 Alpha — modo independente
+
+- O assistente local é um interpretador determinístico de intenções, não um LLM. Responde hora, data, estado e saudações. Perguntas abertas usam o desktop quando a capacidade `chat` estiver disponível; o complemento desktop opcional já presente continua necessário para chat v1. Nenhum modelo de IA foi incluído nesta versão.
+- Em Automação local, configure o MAC da placa de rede do PC e o broadcast IPv4 da rede (não presuma /24; confira a máscara da rede). O PC precisa ter Wake-on-LAN habilitado e suportar o estado de energia atual. O celular precisa estar na mesma LAN capaz de entregar broadcasts. Não encaminhe portas no roteador.
+- Exemplo: “Nexus, liga meu PC amanhã ao meio-dia”. Confira data, hora e confirme. “Liga meu PC agora” abre confirmação de envio imediato. Há uma tarefa persistente por vez, cancelável. A aplicação não executa comandos de terminal.
+- AlarmManager solicita horário exato com a permissão correspondente; sem ela, o Android pode atrasar. Não há garantia de execução se o celular estiver desligado, sem rede, com app forçadamente interrompido ou sujeito a restrições do fabricante. Após reinício, tarefas futuras são reagendadas; horários perdidos não são executados automaticamente. O envio UDP não prova que o PC ligou. O serviço de conexão existente tenta reconectar enquanto está ativo.
+- Pareamento e pin TLS permanecem intactos. Não envie tokens a terceiros. O MAC e broadcast locais ficam nas preferências privadas do app. Nenhuma credencial real acompanha este ZIP.
+- Teste local do parser (JDK 17): `javac -d out app/src/main/java/com/nexus/connect/LocalAssistant.java tests/LocalAssistantTest.java` e `java -ea -cp out com.nexus.connect.LocalAssistantTest`. O APK deve ser compilado pelo workflow GitHub Actions; esta versão ainda não foi testada em Android real.
+- APK debug gerado em outra execução do GitHub pode usar outra chave de assinatura. Se o Android recusar atualização, será necessário usar a mesma chave ou desinstalar a versão antiga (isso remove pareamento e tarefas locais).

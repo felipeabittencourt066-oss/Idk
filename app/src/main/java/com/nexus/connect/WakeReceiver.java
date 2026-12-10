@@ -1,0 +1,5 @@
+package com.nexus.connect;
+import android.content.*;
+public final class WakeReceiver extends BroadcastReceiver {
+    @Override public void onReceive(Context c,Intent i){long time=WakeTasks.when(c);if(time==0)return;String action=i.getAction();if(Intent.ACTION_BOOT_COMPLETED.equals(action)||Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)||"android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(action)){if(time>System.currentTimeMillis())WakeTasks.arm(c,time);else WakeTasks.prefs(c).edit().remove("when").putString("result","Horário perdido enquanto o celular estava indisponível.").commit();return;}if(!WakeTasks.ACTION.equals(action)||System.currentTimeMillis()<time-1000)return;if(!WakeTasks.prefs(c).edit().remove("when").putString("result","Enviando sinal…").commit())return;PendingResult pending=goAsync();new Thread(()->{try{String s=WakeTasks.send(c);WakeTasks.prefs(c).edit().putString("result",s).commit();WakeTasks.notifyResult(c,s);}finally{pending.finish();}}).start();}
+}

@@ -23,10 +23,10 @@ final class Pairing {
     static final String ALIAS = "nexus.connect.pairing.v1";
     final String host, token, pin;
     Pairing(String host, String token, String pin) {
-        this.host = host.trim(); this.token = token.trim(); this.pin = pin.trim().replace(":", "").toLowerCase(java.util.Locale.ROOT);
+        this.host = host.trim(); this.token = token.trim(); this.pin = pin.replaceAll("[\\s:\\u200B\\uFEFF]", "").toLowerCase(java.util.Locale.ROOT);
         if (!this.host.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}")) throw new IllegalArgumentException("Informe o IPv4 do PC, sem porta.");
         for (String s : this.host.split("\\.")) if (Integer.parseInt(s)>255 || (s.length()>1 && s.startsWith("0"))) throw new IllegalArgumentException("IPv4 inválido.");
-        if (!this.token.matches("[A-Za-z0-9_-]{32,128}")) throw new IllegalArgumentException("Token inválido.");
+        if (!this.token.matches("[A-Za-z0-9_-]{32,128}")) throw new IllegalArgumentException("Token inválido: use somente letras, números, hífen e underline (32 a 128 caracteres).");
         if (!this.pin.matches("[0-9a-f]{64}")) throw new IllegalArgumentException("SHA-256 precisa de 64 caracteres hexadecimais.");
     }
     private static SecretKey key() throws Exception {
